@@ -1,0 +1,11 @@
+{
+    "schema_version": 1,
+    "commit": "e7b2d3fb1424d435eac2688cca640557ac4c3494",
+    "indexed_at": "2026-07-24T18:30:19Z",
+    "project": "opt-nexus",
+    "nodes": 2028,
+    "edges": 6529,
+    "original_size": 7733248,
+    "compressed_size": 1761890,
+    "compression_level": 3
+}

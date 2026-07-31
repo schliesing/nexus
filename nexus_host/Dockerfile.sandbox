@@ -1,0 +1,7 @@
+# Imagem de sandbox: a mesma do Nexus + pytest, pra rodar a suíte OFFLINE (--network none).
+# Buildada UMA vez pelo worker-host (com rede); os testes rodam sem rede.
+ARG BASE=nexus-nexus-telegram-poller:latest
+FROM ${BASE}
+USER root
+RUN pip install --no-cache-dir pytest==8.3.3
+# Sem ENTRYPOINT próprio: o worker-host passa o comando (python -m pytest ...).

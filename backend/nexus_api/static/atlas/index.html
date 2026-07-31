@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nexus Memory Atlas</title>
+    <link rel="icon" href="/atlas/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/atlas/assets/favicon.png" type="image/png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="/atlas/assets/favicon.png" />
+    <link rel="stylesheet" href="/atlas/assets/styles.css" />
+  </head>
+  <body>
+    <main class="atlas-shell">
+      <canvas id="memory-canvas" aria-label="Mapa 3D de memórias do Nexus"></canvas>
+
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="title-block">
+          <p>Nexus</p>
+          <h1>Memory Atlas</h1>
+        </div>
+        <div class="live-pill" id="live-pill">
+          <span></span>
+          <strong>Ao vivo</strong>
+        </div>
+      </header>
+
+      <section class="control-panel" id="control-panel" aria-label="Controles do Atlas">
+        <div class="panel-head">
+          <label class="search-box">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m21 21-4.35-4.35m1.35-5.65a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
+            </svg>
+            <input id="search-input" type="search" placeholder="Buscar memória, pessoa, projeto..." autocomplete="off" />
+          </label>
+          <button
+            id="panel-toggle"
+            class="panel-toggle"
+            type="button"
+            title="Ocultar controles"
+            aria-label="Ocultar controles"
+            aria-expanded="true"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+        </div>
+        <div class="segmented" id="type-filters" aria-label="Filtros por tipo"></div>
+        <div class="tool-row">
+          <button id="zoom-out" title="Reduzir zoom" aria-label="Reduzir zoom">−</button>
+          <button id="zoom-reset" title="Recentralizar" aria-label="Recentralizar">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 4v6h6M20 20v-6h-6M20 9a8 8 0 0 0-14.4-4.8M4 15a8 8 0 0 0 14.4 4.8" />
+            </svg>
+          </button>
+          <button id="zoom-in" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+        </div>
+        <div class="insight-toggles" aria-label="Modos do Nexus">
+          <button type="button" class="mode-toggle" id="toggle-reminders" data-key="auto_reminders" title="Cria lembrete automático sempre que você marca um horário">🔔 Lembretes</button>
+          <button type="button" class="mode-toggle" id="toggle-coach" data-key="coach_mode" title="Cobra pendências e padrões de comportamento">💪 Coach</button>
+          <button type="button" class="mode-toggle" id="toggle-supportive" data-key="supportive_mode" title="Tom acolhedor e compreensivo">🤗 Compreensivo</button>
+        </div>
+      </section>
+
+      <aside class="inspector" id="inspector" aria-label="Detalhes da memória selecionada">
+        <div class="inspector-empty">
+          <p class="eyebrow">Seleção</p>
+          <h2>Toque em uma memória</h2>
+        </div>
+      </aside>
+
+      <footer class="status-strip">
+        <div>
+          <strong id="node-count">0</strong>
+          <span>nós</span>
+        </div>
+        <div>
+          <strong id="edge-count">0</strong>
+          <span>ligações</span>
+        </div>
+        <div>
+          <strong id="memory-count">0</strong>
+          <span>memórias</span>
+        </div>
+        <div>
+          <strong id="updated-at">--</strong>
+          <span>última leitura</span>
+        </div>
+      </footer>
+    </main>
+    <script src="/atlas/assets/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+:root {
+  --nexus-obsidian: #0b0f14;
+  --nexus-graphite: #18211d;
+  --nexus-fog: #f7f8fa;
+  --nexus-mist: #d8dee9;
+  --nexus-signal: #7cffb2;
+  --nexus-blueprint: #7aa7ff;
+  --nexus-warning: #ffd166;
+  --nexus-danger: #ff6b6b;
+  --nexus-radius-control: 8px;
+  --nexus-font-interface: "Geist Sans", Inter, system-ui, sans-serif;
+  --nexus-font-mono: "Geist Mono", "JetBrains Mono", SFMono-Regular, monospace;
+}
+

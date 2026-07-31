@@ -1,0 +1,26 @@
+[Unit]
+Description=Nexus RSI worker-host (self-improvement executor: sandbox + snapshot + apply + rollback)
+Documentation=file:/opt/nexus/nexus_host/README.md
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/nexus
+ExecStart=/usr/bin/python3 -m nexus_host.worker
+Restart=on-failure
+RestartSec=10
+# Env PRÓPRIO do host — NÃO herda o env do Nexus (blueprint 1.9). DESARMADO por padrão:
+# valida em sandbox/dry-run mas não escreve código nem reinicia container até ser armado
+# conscientemente (pós game-day) com NEXUS_HOST_APPLY_ENABLED=true.
+Environment=NEXUS_HOST_APPLY_ENABLED=false
+Environment=NEXUS_HOST_REPO=/opt/nexus
+Environment=NEXUS_HOST_DATA=/opt/nexus/data
+Environment=NEXUS_HALT_FILE=/opt/nexus/data/rsi.HALT
+# Endurecimento do serviço (o host worker precisa de docker+git; não precisa de mais nada).
+NoNewPrivileges=false
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

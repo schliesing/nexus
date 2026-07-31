@@ -1,0 +1,146 @@
+services:
+  nexus-api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - backend/.env
+    environment:
+      NEXUS_ENV: ${NEXUS_ENV:-production}
+      NEXUS_MEMORY_DB: /data/memory-atlas.sqlite3
+      HOME: /home/nexus
+      XDG_CACHE_HOME: /home/nexus/.cache
+      HF_HOME: /home/nexus/.cache/whisper
+      HF_HUB_CACHE: /home/nexus/.cache/whisper
+      HF_XET_CACHE: /home/nexus/.cache/whisper/xet
+      HF_HUB_DISABLE_XET: "1"
+      # RSI Fase 0 — telemetria (caixa-preta). Seguro: não habilita auto-modificação.
+      NEXUS_TELEMETRY_ENABLED: "true"
+      # RSI Fase A LIGADA — capacidades de baixo risco: pensar antes de responder +
+      # tentar de novo num erro. Não destroem nada; reversível (volta p/ "false").
+      # As perigosas (B/C: skill exec, auto-edição) seguem OFF e nem rodam sem worker-host.
+      NEXUS_REFLEXION_ENABLED: "true"
+      NEXUS_SELF_DISCOVER_ENABLED: "true"
+      NEXUS_SLEEPTIME_ENABLED: "true"
+      # Memória Relevante: recupera memórias por relevância (com conteúdo) e injeta no
+      # contexto — faz o Nexus "ligar os pontos" sem o Rafa reexplicar. Só leitura.
+      NEXUS_MEMORY_RAG_ENABLED: "true"
+      # RSI Fase B/C ARMADO (2026-07-24) — a api também precisa ler o prompt EVOLUÍDO.
+      NEXUS_PROMPTBREEDER_ENABLED: "true"
+      NEXUS_SELF_EDIT_ENABLED: "true"
+      NEXUS_SANDBOX_MODE: "docker"
+    ports:
+      - "127.0.0.1:8010:8000"
+    # Busca semântica: alcança o Ollama do host (embeddings) via o gateway da rede.
+    # host.docker.internal está na allowlist anti-SSRF do embedder; o IP é o gateway fixo abaixo.
+    extra_hosts:
+      - "host.docker.internal:172.28.0.1"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 20s
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - /opt/nexus/data:/data
+      - /opt/nexus/.cache/whisper:/home/nexus/.cache/whisper
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  nexus-telegram-poller:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - backend/.env
+    environment:
+      NEXUS_ENV: ${NEXUS_ENV:-production}
+      NEXUS_MEMORY_DB: /data/memory-atlas.sqlite3
+      HOME: /home/nexus
+      XDG_CACHE_HOME: /home/nexus/.cache
+      HF_HOME: /home/nexus/.cache/whisper
+      HF_HUB_CACHE: /home/nexus/.cache/whisper
+      HF_XET_CACHE: /home/nexus/.cache/whisper/xet
+      HF_HUB_DISABLE_XET: "1"
+      STT_PROVIDER: local-faster-whisper
+      LOCAL_WHISPER_MODEL: large-v3-turbo
+      LOCAL_WHISPER_MODEL_DIR: /home/nexus/.cache/whisper
+      LOCAL_WHISPER_DEVICE: cpu
+      LOCAL_WHISPER_COMPUTE_TYPE: int8
+      LOCAL_WHISPER_CPU_THREADS: "4"
+      LOCAL_WHISPER_IDLE_TIMEOUT_SECONDS: "300"
+      VAD_ENABLED: "true"
+      SILERO_VAD_THRESHOLD: "0.5"
+      SILERO_VAD_MIN_SPEECH_SECONDS: "0.25"
+      SILERO_VAD_MIN_SILENCE_MS: "120"
+      SILERO_VAD_SPEECH_PAD_MS: "180"
+      SILERO_VAD_SAMPLING_RATE: "16000"
+      # RSI Fase 0 — telemetria + limiares de qualidade de STT (tunáveis).
+      # Áudio com logprob médio abaixo de MIN ou no_speech acima de MAX = "não entendi".
+      NEXUS_TELEMETRY_ENABLED: "true"
+      STT_MIN_AVG_LOGPROB: "-1.0"
+      STT_MAX_NO_SPEECH_PROB: "0.6"
+      # RSI Fase A LIGADA — pensar/recuperar + "sonho" noturno (sleep-time) que gera
+      # auto-observações e dispara o boletim diário de auto-avaliação no Telegram.
+      NEXUS_REFLEXION_ENABLED: "true"
+      NEXUS_SELF_DISCOVER_ENABLED: "true"
+      NEXUS_SLEEPTIME_ENABLED: "true"
+      NEXUS_MEMORY_RAG_ENABLED: "true"
+      # RSI Fase B/C ARMADO (2026-07-24, game-day de rollback provado): promptbreeder evolui a
+      # PERSONA por settings (seguro/reversível, sem restart, Maestro aprova por botão); self-edit
+      # de ARQUIVO só pelo worker-host (sandbox docker + snapshot + rollback CB-7). Kill-switch:
+      # touch /opt/nexus/data/rsi.HALT. Reverter tudo: voltar estas p/ "false"/"off".
+      NEXUS_PROMPTBREEDER_ENABLED: "true"
+      NEXUS_SELF_EDIT_ENABLED: "true"
+      NEXUS_SANDBOX_MODE: "docker"
+    command: ["python", "scripts/run_telegram_polling.py"]
+    extra_hosts:
+      - "host.docker.internal:172.28.0.1"
+    profiles:
+      - telegram
+    init: true
+    # Teto de file descriptors alto: o poller vazou FDs (sockets/DB) e bateu no
+    # default 1024 em ~6 dias -> EMFILE "Too many open files" -> parou de responder
+    # no Telegram e não abria o SQLite. 65536 dá folga de meses enquanto o leak de
+    # raiz é investigado (sockets urllib do getUpdates / conexões do proactive worker).
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    restart: unless-stopped
+    stop_grace_period: 20s
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - /opt/nexus/data:/data
+      - /opt/nexus/.cache/whisper:/home/nexus/.cache/whisper
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+# Subnet fixa: garante que o gateway (172.28.0.1, usado no extra_hosts pra alcançar o Ollama)
+# não mude se a rede for recriada. Casa com a regra UFW que libera 172.28.0.0/16 -> :11434.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

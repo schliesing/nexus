@@ -1,0 +1,14 @@
+#!/bin/bash
+# Aborta commit se detectar segredo real ou DB no staging (salvaguarda RSI Fase 0).
+staged=$(git diff --cached --name-only)
+# Bloqueia arquivos sensíveis
+if echo "$staged" | grep -qiE "(^|/)\.env$|\.sqlite3|^data/|memory-atlas\.sqlite"; then
+  echo "❌ pre-commit: arquivo sensível no staging (.env/.sqlite3/data/). Abortado." >&2
+  exit 1
+fi
+# Bloqueia chaves reais no conteúdo (não placeholders)
+if git diff --cached -U0 | grep -E "^\+" | grep -iE "(MINIMAX_API_KEY|GEMINI_API_KEY|TELEGRAM_BOT_TOKEN|WHATSAPP).*=.*(sk-|AIza|[A-Za-z0-9_-]{30,})" | grep -vE "sua-chave|token-do-bot|example|YOUR_|placeholder|\.\.\.|<[a-z]" ; then
+  echo "❌ pre-commit: possível chave real no diff. Abortado. Use .env (gitignored)." >&2
+  exit 1
+fi
+exit 0

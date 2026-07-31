@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Nexus Memory Atlas">
+  <defs>
+    <radialGradient id="bg" cx="28%" cy="22%" r="88%">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="0.34" stop-color="#2563eb"/>
+      <stop offset="0.68" stop-color="#111827"/>
+      <stop offset="1" stop-color="#020617"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="10" y1="13" x2="55" y2="53">
+      <stop offset="0" stop-color="#e0f2fe"/>
+      <stop offset="0.46" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#22c55e"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <path d="M18 21 34 14l16 13-8 19-22 2-9-16Z" fill="none" stroke="url(#edge)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.86"/>
+  <path d="M18 21 42 46M34 14l-1 25M11 32l31 14M34 14l-16 7M50 27l-17 12" fill="none" stroke="#dff9ff" stroke-width="1.25" opacity="0.54"/>
+  <g filter="url(#glow)">
+    <circle cx="18" cy="21" r="6.4" fill="#f8fafc"/>
+    <circle cx="18" cy="21" r="3.2" fill="#38bdf8"/>
+    <circle cx="34" cy="14" r="5.7" fill="#f8fafc"/>
+    <circle cx="34" cy="14" r="2.8" fill="#818cf8"/>
+    <circle cx="50" cy="27" r="6.1" fill="#dcfce7"/>
+    <circle cx="50" cy="27" r="3" fill="#22c55e"/>
+    <circle cx="42" cy="46" r="6.8" fill="#f8fafc"/>
+    <circle cx="42" cy="46" r="3.3" fill="#94a3b8"/>
+    <circle cx="11" cy="32" r="4.8" fill="#e0f2fe"/>
+    <circle cx="11" cy="32" r="2.4" fill="#60a5fa"/>
+  </g>
+  <path d="M19 9c-4 1-8 5-9 9" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/>
+</svg>
